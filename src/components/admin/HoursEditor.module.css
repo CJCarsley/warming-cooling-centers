@@ -59,6 +59,13 @@
 
 .timeCell {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.windowRow {
+  display: flex;
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
@@ -80,6 +87,48 @@
 .dash {
   font-weight: 600;
   color: #6b7280;
+}
+
+.addButton {
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: none;
+  border: 1px dashed #c7d2fe;
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  min-height: 1.75rem;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  background: #eef2ff;
+  border-style: solid;
+}
+
+.removeButton {
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: #6b7280;
+  background: none;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  width: 2rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+.removeButton:hover:not(:disabled) {
+  color: #b42318;
+  border-color: #fda29b;
+  background: #fef3f2;
+}
+
+.removeButton:disabled {
+  color: #c4c7cf;
+  cursor: default;
 }
 
 .closedCell {
@@ -125,5 +174,16 @@
   }
   .timeCell {
     grid-area: times;
+  }
+  .windowRow {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .timeInput {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .removeButton {
+    flex: 0 0 auto;
   }
 }

@@ -1,10 +1,16 @@
 export const DAY_KEYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 export type DayKey = (typeof DAY_KEYS)[number];
 
-export interface DayHours {
-  closed: boolean;
+export const MAX_WINDOWS_PER_DAY = 3;
+
+export interface TimeWindow {
   open: string;
   close: string;
+}
+
+export interface DayHours {
+  closed: boolean;
+  windows: TimeWindow[];
 }
 
 export type WeekHours = Record<DayKey, DayHours>;
@@ -14,11 +20,19 @@ export interface ParseResult {
   week: WeekHours;
 }
 
-const DEFAULT_DAY: DayHours = { closed: true, open: '09:00', close: '17:00' };
+const DEFAULT_WINDOW: TimeWindow = { open: '09:00', close: '17:00' };
+
+function defaultDay(): DayHours {
+  return { closed: true, windows: [{ ...DEFAULT_WINDOW }] };
+}
+
+function cloneDay(d: DayHours): DayHours {
+  return { closed: d.closed, windows: d.windows.map((w) => ({ ...w })) };
+}
 
 export function emptyWeek(): WeekHours {
   return DAY_KEYS.reduce((acc, d) => {
-    acc[d] = { ...DEFAULT_DAY };
+    acc[d] = defaultDay();
     return acc;
   }, {} as WeekHours);
 }
@@ -44,16 +58,21 @@ function from12h(token: string): string | null {
   return `${h.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
 }
 
+function isAllDay(d: DayHours): boolean {
+  return d.windows.length === 1 && d.windows[0].open === '00:00' && d.windows[0].close === '23:59';
+}
+
 function describeDay(d: DayHours): string {
   if (d.closed) return 'Closed';
-  if (d.open === '00:00' && d.close === '23:59') return 'Open 24 hours';
-  return `${to12h(d.open)}–${to12h(d.close)}`;
+  if (isAllDay(d)) return 'Open 24 hours';
+  return d.windows.map((w) => `${to12h(w.open)}–${to12h(w.close)}`).join(', ');
 }
 
 function sameSchedule(a: DayHours, b: DayHours): boolean {
   if (a.closed !== b.closed) return false;
   if (a.closed) return true;
-  return a.open === b.open && a.close === b.close;
+  if (a.windows.length !== b.windows.length) return false;
+  return a.windows.every((w, i) => w.open === b.windows[i].open && w.close === b.windows[i].close);
 }
 
 export function serializeHours(week: WeekHours): string {
@@ -95,23 +114,30 @@ export function parseHours(value: string): ParseResult {
     const spec = m[3].trim();
     let dayHours: DayHours;
     if (/^closed$/i.test(spec)) {
-      dayHours = { closed: true, open: '09:00', close: '17:00' };
+      dayHours = defaultDay();
     } else if (/^open\s*24\s*hours?$/i.test(spec) || /^24\/7$/i.test(spec)) {
-      dayHours = { closed: false, open: '00:00', close: '23:59' };
+      dayHours = { closed: false, windows: [{ open: '00:00', close: '23:59' }] };
     } else {
-      const rangeMatch = spec.match(/^(.+?)\s*[–—-]\s*(.+)$/);
-      if (!rangeMatch) return { success: false, week: emptyWeek() };
-      const open = from12h(rangeMatch[1]);
-      const close = from12h(rangeMatch[2]);
-      if (!open || !close) return { success: false, week: emptyWeek() };
-      dayHours = { closed: false, open, close };
+      const windows: TimeWindow[] = [];
+      for (const part of spec.split(/\s*,\s*/)) {
+        const rangeMatch = part.match(/^(.+?)\s*[–—-]\s*(.+)$/);
+        if (!rangeMatch) return { success: false, week: emptyWeek() };
+        const open = from12h(rangeMatch[1]);
+        const close = from12h(rangeMatch[2]);
+        if (!open || !close) return { success: false, week: emptyWeek() };
+        windows.push({ open, close });
+      }
+      if (windows.length === 0 || windows.length > MAX_WINDOWS_PER_DAY) {
+        return { success: false, week: emptyWeek() };
+      }
+      dayHours = { closed: false, windows };
     }
 
     for (let k = startIdx; k <= endIdx; k++) {
       const key = DAY_KEYS[k];
       if (seen.has(key)) return { success: false, week: emptyWeek() };
       seen.add(key);
-      week[key] = { ...dayHours };
+      week[key] = cloneDay(dayHours);
     }
   }
 

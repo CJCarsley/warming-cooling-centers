@@ -152,6 +152,12 @@
       "openTime": "Giờ mở cửa {{day}}",
       "closeTime": "Giờ đóng cửa {{day}}",
       "parseWarning": "Không thể tải giờ hiện có vào bảng. Chỉnh sửa bất kỳ ngày nào sẽ thay thế giá trị này. Giá trị hiện tại:",
+      "addWindow": "Thêm giờ",
+      "addWindowAria": "Thêm giờ — khung giờ khác cho {{day}}",
+      "removeWindow": "Xóa khung giờ {{n}} của {{day}}",
+      "openTimeN": "Giờ mở cửa {{day}}, khung giờ {{n}}",
+      "closeTimeN": "Giờ đóng cửa {{day}}, khung giờ {{n}}",
+      "tooLong": "Giờ hoạt động quá dài để lưu ({{len}}/{{max}} ký tự). Hãy nhóm các ngày có cùng giờ hoặc dùng ít khung giờ hơn.",
       "day": {
         "mon": "Thứ Hai",
         "tue": "Thứ Ba",

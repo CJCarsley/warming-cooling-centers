@@ -402,7 +402,13 @@ function FieldInput({ field, value, onChange, inputRef }: FieldInputProps) {
           {field.alias}
           {required && <span className={styles.required} aria-hidden="true"> *</span>}
         </label>
-        <HoursEditor id={id} value={value} onChange={(v) => onChange(field.name, v)} required={required} />
+        <HoursEditor
+          id={id}
+          value={value}
+          onChange={(v) => onChange(field.name, v)}
+          required={required}
+          maxLength={field.length}
+        />
       </div>
     );
   }

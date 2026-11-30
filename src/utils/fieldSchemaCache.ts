@@ -17,6 +17,7 @@ export interface FieldDef {
   name: string;
   alias: string;
   type: string;
+  length?: number;
   nullable?: boolean;
   editable?: boolean;
   domain?: FieldDomain | null;

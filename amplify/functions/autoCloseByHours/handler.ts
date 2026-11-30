@@ -1,7 +1,7 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { getArcGISToken } from '../shared/arcgisToken';
-import { parseHours, type DayKey } from '../shared/hours';
+import { parseHours, lastClose, crossesMidnight, type DayKey } from '../shared/hours';
 
 const TABLE_NAME = process.env.TABLE_NAME!;
 const ARCGIS_FEATURE_LAYER_URL = process.env.ARCGIS_FEATURE_LAYER_URL!;
@@ -77,11 +77,12 @@ export const handler = async (): Promise<void> => {
       console.log(`Facility ${id}: today (${dayKey}) is Closed per Hours — defer to nightly reset`);
       continue;
     }
-    if (today.open >= today.close) {
+    if (crossesMidnight(today)) {
       console.log(`Facility ${id}: overnight schedule — defer to nightly reset`);
       continue;
     }
-    if (hhmm <= today.close) continue;
+    const closingTime = lastClose(today);
+    if (hhmm <= closingTime) continue;
     candidates.push(id);
   }
 

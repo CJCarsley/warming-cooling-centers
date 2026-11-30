@@ -155,6 +155,12 @@
       "openTime": "{{day}} opening time",
       "closeTime": "{{day}} closing time",
       "parseWarning": "Couldn't load the existing hours into the grid. Editing any day below will replace this value. Current value:",
+      "addWindow": "Add hours",
+      "addWindowAria": "Add hours — another time range for {{day}}",
+      "removeWindow": "Remove time range {{n}} for {{day}}",
+      "openTimeN": "{{day}} opening time, range {{n}}",
+      "closeTimeN": "{{day}} closing time, range {{n}}",
+      "tooLong": "These hours are too long to save ({{len}} of {{max}} characters). Group days with the same schedule or use fewer time ranges.",
       "day": {
         "mon": "Monday",
         "tue": "Tuesday",

@@ -1314,7 +1314,13 @@ function InlineFieldInput({
           {field.alias}
           {required && <span aria-hidden="true"> *</span>}
         </label>
-        <HoursEditor id={id} value={value} onChange={(v) => onChange(field.name, v)} required={required} />
+        <HoursEditor
+          id={id}
+          value={value}
+          onChange={(v) => onChange(field.name, v)}
+          required={required}
+          maxLength={field.length}
+        />
       </div>
     );
   }
