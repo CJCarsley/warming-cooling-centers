@@ -154,6 +154,12 @@
       "openTime": "Hora de apertura del {{day}}",
       "closeTime": "Hora de cierre del {{day}}",
       "parseWarning": "No se pudo cargar el horario existente en la cuadrícula. Editar cualquier día reemplazará este valor. Valor actual:",
+      "addWindow": "Agregar horario",
+      "addWindowAria": "Agregar horario — otro intervalo para el {{day}}",
+      "removeWindow": "Eliminar el intervalo {{n}} del {{day}}",
+      "openTimeN": "Hora de apertura del {{day}}, intervalo {{n}}",
+      "closeTimeN": "Hora de cierre del {{day}}, intervalo {{n}}",
+      "tooLong": "Este horario es demasiado largo para guardarlo ({{len}} de {{max}} caracteres). Agrupe los días con el mismo horario o use menos intervalos.",
       "day": {
         "mon": "Lunes",
         "tue": "Martes",

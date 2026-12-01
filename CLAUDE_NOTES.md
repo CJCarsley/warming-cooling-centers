@@ -865,6 +865,54 @@ reload.
 **Deploy note**: 2 new Lambdas + the public GET route require an Amplify deploy
 before the live site reflects saved layouts.
 
+### feature/hours-multi-window — 2026-11-30
+
+User request (dashboard admin): a facility may close over the lunch hour and
+reopen in the afternoon — add a button for more than one opening window per day.
+
+**Format change** — a day's spec may now hold up to `MAX_WINDOWS_PER_DAY` (3)
+comma-separated ranges. Still one ArcGIS string column:
+
+    Mon–Fri: 8:00 AM–12:00 PM, 1:00 PM–5:00 PM; Sat–Sun: Closed
+
+`;` separates day ranges (unchanged), `,` separates windows within a day.
+`Closed` and `Open 24 hours` stay whole-spec specials. Single-window strings
+round-trip byte-for-byte, so existing Hours values are untouched.
+
+**Model**: `DayHours` is now `{ closed, windows: TimeWindow[] }` — the old
+flat `open`/`close` pair is gone. `windows` is never empty (a Closed day keeps
+its times so unchecking Closed restores them). Day-range collapsing compares
+the whole window list.
+
+**Editor** (`HoursEditor.tsx`): each day stacks its windows; `+ Add hours`
+appears under an open day until the 3-window cap, and a `×` per row appears
+once a day has more than one. A new window defaults to prev-close +1h → +2h
+(9–12 + Add → 1:00–2:00 PM). Mobile (≤600px) keeps the `×` on the input line
+via `flex-wrap: nowrap` + shrinkable inputs.
+
+**Length guard**: `FieldDef.length` (ArcGIS field length, already in the layer
+metadata — just wasn't on the interface) is passed to `HoursEditor` as
+`maxLength`. Over-limit serializations show a `role="alert"` warning naming the
+count. Worth having: 7 distinct days × 2 windows serializes to 281 chars, past
+the common 256 ceiling. Typical Mon–Fri-with-lunch is 59. **The warning does
+not block save** — ArcGIS still decides what happens to an over-length string.
+
+**autoCloseByHours**: closes on the *last* window's close, not the first
+(`lastClose()`), so the lunch break doesn't trigger the end-of-day reset —
+there is no auto-reopen. `crossesMidnight()` now checks every window, so a
+day with any overnight/zero-length window still defers to the nightly reset.
+
+**Key files**: `src/utils/hours.ts`, `amplify/functions/shared/hours.ts`
+(hand-mirrored, as before), `amplify/functions/autoCloseByHours/handler.ts`,
+`src/components/admin/HoursEditor.{tsx,module.css}`,
+`src/utils/fieldSchemaCache.ts`, `src/pages/admin/{AddFacilityModal,AdminPanel}.tsx`,
+`src/i18n/{en,es,vi,ar}.json` (`admin.hours.addWindow`, `addWindowAria`,
+`removeWindow`, `openTimeN`, `closeTimeN`, `tooLong`).
+
+**Deploy note**: the parser change ships in the `autoCloseByHours` Lambda —
+needs a backend deploy, not just the frontend build, or multi-window days
+will close at the lunch break.
+
 ---
 
 ## Git Workflow Notes
